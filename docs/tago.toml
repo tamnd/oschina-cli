@@ -1,0 +1,10 @@
+title       = "oschina"
+baseURL     = "https://oschina-cli-cli.tamnd.com/"
+description = "Browse OSChina open-source news (开源中国)"
+contentDir  = "content"
+outputDir   = "public"
+theme       = "tago-doks"
+syntaxHighlight = "true"
+
+[params]
+github = "https://github.com/tamnd/oschina-cli-cli"
