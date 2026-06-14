@@ -2,17 +2,18 @@
 
 Browse OSChina open-source news (开源中国)
 
-`oschina` is a single pure-Go binary. It speaks to oschina-cli over plain
-HTTPS, shapes the responses into clean records, and pipes into the rest of your
-tools. No API key, nothing to run alongside it.
+`oschina` is a single pure-Go binary. It reads OSChina (开源中国) — China's
+largest open-source community — through the public XML API, shapes the
+responses into clean records, and pipes into the rest of your tools.
+No API key, nothing to run alongside it.
 
 ## Install
 
 ```bash
-go install github.com/tamnd/oschina-cli-cli/cmd/oschina@latest
+go install github.com/tamnd/oschina-cli/cmd/oschina@latest
 ```
 
-Or grab a prebuilt binary from the [releases](https://github.com/tamnd/oschina-cli-cli/releases), or run
+Or grab a prebuilt binary from the [releases](https://github.com/tamnd/oschina-cli/releases), or run
 the container image:
 
 ```bash
@@ -22,20 +23,32 @@ docker run --rm ghcr.io/tamnd/oschina:latest --help
 ## Usage
 
 ```bash
-oschina --help
+# latest open-source news
+oschina news
+
+# most popular / hot news
+oschina news --type top
+
+# page 2, 10 items
+oschina news --page 2 --page-size 10
+
+# JSON output
+oschina news -o json
+
+# URLs only
+oschina news -o url
+
 oschina version
 ```
-
-This is a fresh scaffold. The command tree starts with `version`; build out the
-real commands in `cli/` on top of the `oschina-cli` library package.
 
 ## Development
 
 ```
 cmd/oschina/   thin main, wires cli.Root into fang
-cli/                 the cobra command tree
-oschina-cli/                the library: HTTP client and data models
-docs/                tago documentation site
+cli/           the cobra command tree
+oschina/       the library: HTTP client and data models
+pkg/render/    reflection-based multi-format renderer
+docs/          tago documentation site
 ```
 
 ```bash

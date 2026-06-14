@@ -8,7 +8,7 @@ import (
 	"syscall"
 
 	"github.com/charmbracelet/fang"
-	"github.com/tamnd/oschina-cli-cli/cli"
+	"github.com/tamnd/oschina-cli/cli"
 )
 
 func main() {

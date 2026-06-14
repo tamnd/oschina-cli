@@ -6,7 +6,7 @@ weight: 20
 
 ## Prebuilt binaries
 
-Every [release](https://github.com/tamnd/oschina-cli-cli/releases) carries archives for Linux, macOS,
+Every [release](https://github.com/tamnd/oschina-cli/releases) carries archives for Linux, macOS,
 and Windows on amd64 and arm64, plus deb, rpm, and apk packages for Linux.
 Download, unpack, put `oschina` on your `PATH`, done. The `checksums.txt`
 on each release is signed with keyless [cosign](https://docs.sigstore.dev/) if
@@ -15,7 +15,7 @@ you want to verify before running.
 ## With Go
 
 ```bash
-go install github.com/tamnd/oschina-cli-cli/cmd/oschina@latest
+go install github.com/tamnd/oschina-cli/cmd/oschina@latest
 ```
 
 That puts `oschina` in `$(go env GOPATH)/bin`, which is `~/go/bin` unless
@@ -24,8 +24,8 @@ you moved it. Make sure that directory is on your `PATH`.
 ## From source
 
 ```bash
-git clone https://github.com/tamnd/oschina-cli-cli
-cd oschina-cli-cli
+git clone https://github.com/tamnd/oschina-cli
+cd oschina-cli
 make build        # produces ./bin/oschina
 ./bin/oschina version
 ```
