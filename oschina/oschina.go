@@ -9,6 +9,7 @@ package oschina
 
 import (
 	"context"
+	"encoding/json"
 	"encoding/xml"
 	"fmt"
 	"io"
@@ -83,6 +84,125 @@ func (c *Client) News(ctx context.Context, newsType string, page, pageSize, limi
 	out := make([]NewsItem, 0, len(items))
 	for i, w := range items {
 		out = append(out, wireToNewsItem(w, i+1))
+	}
+	return out, nil
+}
+
+// oschinaJSONList is the common JSON API list envelope used by project/blog/question/translate.
+type oschinaJSONList struct {
+	Code    int    `json:"code"`
+	Message string `json:"msg"`
+}
+
+// Projects fetches the project directory listing from OSChina.
+// lang filters by programming language ID (0 = all). page is 1-indexed.
+func (c *Client) Projects(ctx context.Context, lang, page, pageSize, limit int) ([]Project, error) {
+	url := fmt.Sprintf("%s/api/project/list?type=newest&lang=%d&os=0&page=%d&pageSize=%d",
+		c.cfg.BaseURL, lang, page, pageSize)
+
+	raw, err := c.get(ctx, url)
+	if err != nil {
+		return nil, err
+	}
+
+	var resp struct {
+		oschinaJSONList
+		Result []wireProject `json:"result"`
+	}
+	if err := json.Unmarshal(raw, &resp); err != nil {
+		return nil, fmt.Errorf("decode projects: %w", err)
+	}
+
+	out := make([]Project, 0, len(resp.Result))
+	for i, w := range resp.Result {
+		if limit > 0 && i >= limit {
+			break
+		}
+		out = append(out, wireToProject(w, i+1))
+	}
+	return out, nil
+}
+
+// Blog fetches blog article listings from OSChina.
+func (c *Client) Blog(ctx context.Context, page, pageSize, limit int) ([]BlogPost, error) {
+	url := fmt.Sprintf("%s/api/blog/list?type=newest&page=%d&pageSize=%d",
+		c.cfg.BaseURL, page, pageSize)
+
+	raw, err := c.get(ctx, url)
+	if err != nil {
+		return nil, err
+	}
+
+	var resp struct {
+		oschinaJSONList
+		Result []wireBlog `json:"result"`
+	}
+	if err := json.Unmarshal(raw, &resp); err != nil {
+		return nil, fmt.Errorf("decode blog: %w", err)
+	}
+
+	out := make([]BlogPost, 0, len(resp.Result))
+	for i, w := range resp.Result {
+		if limit > 0 && i >= limit {
+			break
+		}
+		out = append(out, wireToBlog(w, i+1))
+	}
+	return out, nil
+}
+
+// Questions fetches Q&A question listings from OSChina.
+func (c *Client) Questions(ctx context.Context, page, pageSize, limit int) ([]OschinaQuestion, error) {
+	url := fmt.Sprintf("%s/api/question/list?type=newest&page=%d&pageSize=%d",
+		c.cfg.BaseURL, page, pageSize)
+
+	raw, err := c.get(ctx, url)
+	if err != nil {
+		return nil, err
+	}
+
+	var resp struct {
+		oschinaJSONList
+		Result []wireQuestion `json:"result"`
+	}
+	if err := json.Unmarshal(raw, &resp); err != nil {
+		return nil, fmt.Errorf("decode questions: %w", err)
+	}
+
+	out := make([]OschinaQuestion, 0, len(resp.Result))
+	for i, w := range resp.Result {
+		if limit > 0 && i >= limit {
+			break
+		}
+		out = append(out, wireToQuestion(w, i+1))
+	}
+	return out, nil
+}
+
+// Translate fetches translated tech article listings from OSChina.
+func (c *Client) Translate(ctx context.Context, page, pageSize, limit int) ([]TranslateItem, error) {
+	url := fmt.Sprintf("%s/api/translate/list?type=newest&page=%d&pageSize=%d",
+		c.cfg.BaseURL, page, pageSize)
+
+	raw, err := c.get(ctx, url)
+	if err != nil {
+		return nil, err
+	}
+
+	var resp struct {
+		oschinaJSONList
+		Result []wireTranslate `json:"result"`
+	}
+	if err := json.Unmarshal(raw, &resp); err != nil {
+		return nil, fmt.Errorf("decode translate: %w", err)
+	}
+
+	out := make([]TranslateItem, 0, len(resp.Result))
+	for i, w := range resp.Result {
+		if limit > 0 && i >= limit {
+			break
+		}
+		out = append(out, wireToTranslate(w, i+1))
 	}
 	return out, nil
 }
