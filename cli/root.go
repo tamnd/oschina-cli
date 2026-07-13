@@ -88,6 +88,10 @@ oschina is an independent tool and is not affiliated with OSChina.`,
 
 	root.AddCommand(
 		app.newsCmd(),
+		app.projectsCmd(),
+		app.blogCmd(),
+		app.questionsCmd(),
+		app.translateCmd(),
 		newVersionCmd(),
 	)
 	return root
